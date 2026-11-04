@@ -15,7 +15,10 @@ suivre un chantier visite après visite puis mener les **OPR** (opérations pré
 - **Suivi de chantier** : visites numérotées (date, météo, effectifs, présents, avancement), points à suivre
   (à faire, qualité, sécurité, info), priorité, échéance, entreprise concernée, photos ; un point reste ouvert d'une
   visite à l'autre jusqu'à ce qu'il soit soldé, les échéances dépassées ressortent en rouge.
-- **Compte rendu de visite** en PDF : points ouverts regroupés par entreprise, points soldés, plans annotés, diffusion.
+- **Une page par visite** : ses photos générales, les points relevés ou suivis ce jour-là, ceux encore ouverts des
+  visites précédentes. Chaque photo reste rangée dans la visite où elle a été prise.
+- **Compte rendu de visite** en PDF : photos de la visite, points ouverts regroupés par entreprise (avec les photos du
+  jour), points soldés, plans annotés, diffusion.
 - **OPR** : réserves qualifiées (mineure, majeure, bloquante), levée des réserves, **procès-verbal** en PDF.
   Un point de suivi peut être reporté en réserve d'un geste.
 - **Plans annotés** : import d'un plan PDF (une ou plusieurs pages), d'une photo ou d'une capture ; on touche (ou on

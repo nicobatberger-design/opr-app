@@ -47,7 +47,17 @@ def etat(page, nom):
       return {id:c.id, adresse:c.adresse, plans:c.plans.length, visites:c.suivi.visites.length,
         points:c.suivi.points.map(p=>({id:p.id,num:p.num,desc:p.desc,photos:p.photos.length,ph0:p.photos[0]?p.photos[0].length:0})).sort((a,b)=>a.num-b.num)}; }""", nom)
 
+def vers_visite(page):
+    """Page de la dernière visite (le suivi s'ouvre sur la liste des visites) ; crée la visite n°1 s'il n'y en a pas."""
+    niv = page.evaluate("()=>ui.suivi")
+    if niv == "visite": return
+    if niv == "points": page.click("#ctxBack")
+    if page.locator("#liste .vcard").count(): page.click("#liste .vcard >> nth=0")
+    else: page.click("#fab"); page.wait_for_selector("#shVisite.on"); page.click("#vSave")
+    page.wait_for_timeout(300)
+
 def nouveau_point(page, texte, photo=None):
+    vers_visite(page)
     page.click("#fab"); page.wait_for_selector("#shItem.on")
     page.fill("#iDesc", texte)
     if photo:
@@ -55,11 +65,13 @@ def nouveau_point(page, texte, photo=None):
     page.click("#iSave"); page.wait_for_selector("#shItem.on", state="detached", timeout=3000) if False else page.wait_for_timeout(400)
 
 def modifier_point(page, num, texte):
+    vers_visite(page)
     pid = page.evaluate("(n)=>ch.suivi.points.find(p=>p.num===n).id", num)
     page.click(f"#liste .carte[data-id='{pid}']"); page.wait_for_selector("#shItem.on")
     page.fill("#iDesc", texte); page.click("#iSave"); page.wait_for_timeout(400)
 
 def supprimer_point(page, num):
+    vers_visite(page)
     pid = page.evaluate("(n)=>ch.suivi.points.find(p=>p.num===n).id", num)
     page.click(f"#liste .carte[data-id='{pid}']"); page.wait_for_selector("#shItem.on")
     page.click("#iDelete"); page.wait_for_timeout(400)
@@ -173,8 +185,9 @@ with sync_playwright() as p:
     verif(NOM not in brut and "Fissure" not in brut and "Essais" not in brut and len(brut) > 200, "serveur : aucun texte en clair (chantier chiffré)")
     cle_test = tel.evaluate("()=>syncCles.acces")
     et = tel.evaluate("async()=>rpc('opr_etat',{p_cle:syncCles.acces})")
-    verif(et.get("photos") == 1 and et.get("plans") == 1 and et.get("octets", 0) > 0 and et.get("quota") == 400*1048576,
-          f"serveur : 1 photo + 1 plan comptés, place suivie, quota 400 Mo ({et.get('photos')}/{et.get('plans')}/{round(et.get('octets',0)/1024)} Ko)")
+    # quota : 400 Mo pour le premier espace créé (celui de Nico), 25 Mo pour tout autre espace, dont celui de ce test
+    verif(et.get("photos") == 1 and et.get("plans") == 1 and et.get("octets", 0) > 0 and et.get("quota") in (25*1048576, 400*1048576),
+          f"serveur : 1 photo + 1 plan comptés, place suivie, quota {round(et.get('quota',0)/1048576)} Mo ({et.get('photos')}/{et.get('plans')}/{round(et.get('octets',0)/1024)} Ko)")
 
     # --- PC : relier avec le code tapé en minuscules et espaces ---
     tel.click("#syClose")
@@ -202,15 +215,23 @@ with sync_playwright() as p:
     verif([x["desc"] for x in e["points"]] == ["Fissure en plafond — vue au bureau", "Prise à reprendre", "Point ajouté au PC"] and e["points"][2]["photos"] == 1,
           "téléphone : reçoit la modif du PC + le nouveau point avec sa photo")
 
+    # --- Photo générale de la visite, prise au PC, reçue sur le téléphone ---
+    vers_visite(pc); pc.set_input_files("#vFileGal", jpeg(pc, "#558", "VUE PC")); pc.wait_for_function("()=>curVisite().photos.length===1")
+    r = synchro(pc); synchro(tel)
+    vph = tel.evaluate("async(n)=>{const s=idx.chantiers.find(x=>x.nom===n); const c=cleanChantier(await IDB.get('ch:'+s.id)); return c.suivi.visites.map(v=>v.photos.filter(IMG).length);}", NOM)
+    verif(r["err"] == "" and vph == [1], f"téléphone : reçoit la photo de visite prise au PC ({vph})")
+
     # --- Les deux hors ligne, chacun modifie, puis fusion ---
     couper(tel_ctx, "tel", True); couper(pc_ctx, "pc", True)
     ouvrir(tel, NOM)
     modifier_point(tel, 2, "Prise à reprendre (vu sur le téléphone hors ligne)")
     nouveau_point(tel, "Nouveau point du téléphone")
     tel.evaluate("()=>{ ch.adresse='14 rue des Essais'; persist(); }")
+    vers_visite(tel); tel.set_input_files("#vFileGal", jpeg(tel, "#855", "VUE TEL")); tel.wait_for_function("()=>curVisite().photos.length===2")
     modifier_point(pc, 1, "Fissure (corrigé au PC hors ligne)")
     supprimer_point(pc, 3)
     nouveau_point(pc, "Nouveau point du PC")
+    pc.click("#ctxBar"); pc.wait_for_selector("#shVisite.on"); pc.fill("#vMeteo", "Pluie"); pc.click("#vSave"); pc.wait_for_timeout(300)
     accueil(tel)
     r = synchro(tel); verif(r["err"] == "Pas de réseau" and "Pas de réseau" in r["ligne"], f"hors ligne : affiché sans erreur bloquante ({r['ligne']})")
     tel.screenshot(path=os.path.join(OUT, "tel-3-hors-ligne.png"))
@@ -223,6 +244,9 @@ with sync_playwright() as p:
           "fusion : modifs des deux côtés gardées, point supprimé au PC bien supprimé")
     nums = [x["num"] for x in e_tel["points"]]
     verif(len(set(nums)) == len(nums), f"fusion : numéros distincts malgré la création simultanée ({nums})")
+    vis = "async(n)=>{ if(ch) await flush(); const s=idx.chantiers.find(x=>x.nom===n); const v=cleanChantier(await IDB.get('ch:'+s.id)).suivi.visites[0]; return {ph:v.photos.filter(IMG).length, m:v.meteo}; }"
+    vt, vp = tel.evaluate(vis, NOM), pc.evaluate(vis, NOM)
+    verif(vt == vp == {"ph": 2, "m": "Pluie"}, f"fusion : photo de visite prise au téléphone + météo changée au PC, les deux gardées ({vt} / {vp})")
 
     # --- Rédacteur des documents ---
     accueil(pc); pc.click("#btnMenu"); pc.click("#menuBody .menu-item:has-text('Rédacteur')")

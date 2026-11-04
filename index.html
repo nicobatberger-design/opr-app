@@ -63,7 +63,6 @@
   .ctxbar .t{font-weight:700; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .ctxbar .chev{color:var(--gris); font-size:13px; flex:0 0 auto}
   .ctxbar.vide .t{color:var(--terra)}
-  .ctxbtn{flex:0 0 auto; border:1px solid var(--bleu); background:var(--carte); color:var(--bleu); font-weight:700; font-size:14px; border-radius:11px; padding:0 12px; cursor:pointer}
   .stats{display:flex; gap:8px; margin-top:10px}
   .stat{flex:1; background:var(--carte); border:1px solid var(--ligne); border-radius:11px; padding:8px 6px; text-align:center}
   .stat .n{font-size:20px; font-weight:800; line-height:1}
@@ -153,6 +152,29 @@
   .retard{color:var(--rouge); font-weight:700}
   .pin-badge{color:var(--bleu); font-weight:600}
   .l3 .nbphotos{margin-left:auto}
+  .vign.avant{opacity:.45}
+
+  /* ===== Visites ===== */
+  .vcard{
+    display:block; width:100%; text-align:left; color:var(--brun); cursor:pointer; font-size:inherit;
+    background:var(--carte); border:1px solid var(--ligne); border-radius:14px; box-shadow:var(--ombre); padding:13px 14px; margin-bottom:11px;
+  }
+  .vcard:hover{border-color:#D3CCBE}
+  .vc-l1{display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 8px}
+  .vc-num{font-weight:800; font-size:16px}
+  .vc-date{font-size:13px; color:var(--gris)}
+  .vc-chev{margin-left:auto; color:var(--gris)}
+  .vc-strip{display:flex; gap:6px; margin-top:10px; overflow:hidden}
+  .vc-strip img{width:56px; height:56px; border-radius:8px; object-fit:cover; border:1px solid var(--ligne); flex:0 0 auto}
+  .vc-strip .plus{width:56px; height:56px; border-radius:8px; background:var(--fond2); color:var(--gris); font-weight:800; font-size:14px;
+    display:flex; align-items:center; justify-content:center; flex:0 0 auto}
+  .lien-tous{
+    display:flex; align-items:center; gap:9px; width:100%; text-align:left; cursor:pointer; margin:6px 0 12px;
+    background:var(--fond2); border:1px solid var(--ligne); border-radius:11px; padding:11px 13px; color:var(--brun); font-size:14px; font-weight:700;
+  }
+  .lien-tous .chev{margin-left:auto; color:var(--gris)}
+  .ctxback{flex:0 0 auto; border:1px solid var(--ligne); background:var(--carte); color:var(--brun); font-weight:700; font-size:14px; border-radius:11px; padding:0 12px; cursor:pointer}
+  .vtxt{background:var(--carte); border:1px solid var(--ligne); border-radius:11px; padding:10px 12px; font-size:14px; white-space:pre-wrap}
   .fab{
     position:fixed; left:50%; transform:translateX(-50%); bottom:calc(20px + var(--safe-bot)); z-index:40;
     background:var(--bleu); color:#fff; border:none; border-radius:30px; padding:15px 26px;
@@ -246,8 +268,8 @@
   .menu-item small{display:block; color:var(--gris); font-size:12px; font-weight:400}
   .menu-item.danger{color:var(--rouge)}
   .hint{font-size:12px; color:var(--gris); margin-top:7px; line-height:1.4}
-  .vchips{display:flex; gap:7px; overflow-x:auto; padding-bottom:4px; margin-bottom:6px}
-  .vchips::-webkit-scrollbar{display:none}
+  .phgrp{font-size:12px; font-weight:700; color:var(--gris); margin:12px 0 6px}
+  .phgrp:first-child{margin-top:0}
   .lien-res{display:inline-block; margin-top:10px; font-size:13px; font-weight:700; color:var(--bleu)}
   .toast{
     position:fixed; left:50%; bottom:calc(96px + var(--safe-bot)); transform:translateX(-50%) translateY(20px);
@@ -304,6 +326,7 @@
     #pv .rnum{font-weight:800; white-space:nowrap}
     #pv tr{break-inside:avoid}
     #pv .pvphoto{width:115px; height:auto; border:1px solid #999; border-radius:3px; margin:3px 3px 0 0}
+    #pv .pvphoto.grand{width:170px}
     #pv .b{font-weight:700}
     #pv .rouge{color:#C01818; font-weight:700}
     #pv .txt{white-space:pre-wrap; border:1px solid #ccc; padding:6px 8px; border-radius:3px}
@@ -332,9 +355,9 @@
         <button data-m="suivi">Suivi de chantier</button>
         <button data-m="opr">OPR · Réserves</button>
       </div>
-      <div class="ctxrow">
-        <button class="ctxbar" id="ctxBar"><span class="t" id="ctxT"></span><span class="chev">modifier ›</span></button>
-        <button class="ctxbtn" id="ctxNew">＋ Visite</button>
+      <div class="ctxrow" id="ctxRow">
+        <button class="ctxback" id="ctxBack" hidden>‹ Visites</button>
+        <button class="ctxbar" id="ctxBar"><span class="t" id="ctxT"></span><span class="chev" id="ctxChev">modifier ›</span></button>
       </div>
       <div class="stats" id="stats"></div>
       <div class="tabs"><button id="tabListe" class="on">Liste</button><button id="tabPlan">Plan</button></div>
@@ -375,6 +398,8 @@
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 <input type="file" id="iFileCam" accept="image/*" capture="environment" multiple hidden>
 <input type="file" id="iFileGal" accept="image/*" multiple hidden>
+<input type="file" id="vFileCam" accept="image/*" capture="environment" multiple hidden>
+<input type="file" id="vFileGal" accept="image/*" multiple hidden>
 <button class="fab" id="fab" hidden></button>
 
 <!-- ===== Feuille point / réserve ===== -->
@@ -388,7 +413,7 @@
   <div class="sheet-body">
     <div id="iPlanLink"></div>
     <label class="f">Photos</label>
-    <div class="photos" id="iPhotos"></div>
+    <div id="iPhotos"></div>
 
     <label class="f">Localisation</label>
     <div class="grid2">
@@ -482,7 +507,6 @@
     <button class="linkbtn danger r" id="vDelete">Suppr.</button>
   </div>
   <div class="sheet-body">
-    <div class="vchips" id="vChips"></div>
     <div class="grid2">
       <div><label class="f">Date de la visite</label><input class="t" id="vDate" type="date"></div>
       <div><label class="f">Météo</label><input class="t" id="vMeteo" placeholder="Ex : Ensoleillé" list="dlMeteo"></div>
@@ -554,9 +578,10 @@
    OPR Chantier — V3 : plusieurs chantiers, suivi de chantier (visites,
    points, comptes rendus) + OPR (réserves, PV). Hors ligne, données
    stockées sur l'appareil (IndexedDB) ; V3.1 : synchronisation
-   chiffrée de bout en bout entre les appareils (optionnelle).
+   chiffrée de bout en bout entre les appareils (optionnelle) ; V3.2 :
+   une page par visite, chaque visite garde ses propres photos.
    ================================================================== */
-const VERSION = '3.1';
+const VERSION = '3.2';
 
 /* ---------- IndexedDB (clé → valeur) ---------- */
 const IDB = (() => {
@@ -618,28 +643,50 @@ const ONE = (v,list,def) => list.includes(v) ? v : def;
 const IMG = v => typeof v==='string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
 const REF = v => typeof v==='string' && /^#[0-9a-f]{32}$/.test(v);   // image restée sur l'autre appareil (synchro)
 const PCT = v => (v==null || v==='' || !Number.isFinite(+v)) ? null : Math.max(0,Math.min(100,+v));
-function cleanBase(o){
+const VID = v => typeof v==='string' && /^[\w-]{1,64}$/.test(v);
+const PH_MAX = 60;    // photos ajoutées à la main par fiche (point, réserve ou visite)
+const PH_DUR = 200;   // plafond au chargement : une fusion peut dépasser 60 sans rien perdre
+const DISPO = p => typeof p==='string' && p.startsWith('data:');         // photo présente sur cet appareil (déjà vérifiée au chargement)
+/* Photos d'une fiche et leur méta pm, dans le même ordre : i = identifiant unique de cette photo (trace de retrait,
+   fusion), v = visite où elle a été prise (points), t = date d'ajout. Photos d'avant la V3.2 (sans fiche) : identifiant
+   tiré de la fiche et de l'image (le même sur les deux appareils, deux images différentes ne se confondent pas),
+   visite = celle où le point a été relevé. */
+const idHisto = (eid,p,n) => 'L'+eid.slice(-24)+'-'+fpPhoto(p)+(n?'-'+n:'');
+function cleanPhotos(o,eid,vis){
+  const ph=Array.isArray(o.photos)?o.photos:[], pm=Array.isArray(o.pm)?o.pm:[], photos=[], meta=[], vus=new Set(), nb=new Map();
+  ph.forEach((p,k)=>{
+    if(!(IMG(p)||REF(p)) || photos.length>=PH_DUR) return;
+    const m=pm[k]&&typeof pm[k]==='object'?pm[k]:{};
+    let i=m.i;
+    if(!VID(i) || vus.has(i)){ const f=fpPhoto(p), n=nb.get(f)||0; nb.set(f,n+1); i=idHisto(eid,p,n); while(vus.has(i)) i+='x'; }
+    vus.add(i); photos.push(p); meta.push({i, v:VID(m.v)?m.v:vis, t:N(m.t)});
+  });
+  return {photos, pm:meta};
+}
+const nouvellePhoto = v => ({i:genId('f'), v:v||'', t:Date.now()});
+function cleanBase(o,vis){
   o=o||{};
+  const id=ID(o.id,'i'), ph=cleanPhotos(o,id,vis||'');
   const planId=o.planId!=null && o.planId!=='' ? ID(o.planId,'p') : null, px=PCT(o.px), py=PCT(o.py);
-  return { id:ID(o.id,'i'), num:N(o.num), niveau:S(o.niveau,200), local:S(o.local,200), empl:S(o.empl,300), lot:S(o.lot,300),
-    desc:S(o.desc), photos:Array.isArray(o.photos)?o.photos.filter(p=>IMG(p)||REF(p)).slice(0,30):[], created:D(o.created),
+  return { id, num:N(o.num), niveau:S(o.niveau,200), local:S(o.local,200), empl:S(o.empl,300), lot:S(o.lot,300),
+    desc:S(o.desc), photos:ph.photos, pm:ph.pm, created:D(o.created),
     planId:(planId && px!=null && py!=null)?planId:null, px:(planId&&px!=null&&py!=null)?px:null, py:(planId&&px!=null&&py!=null)?py:null, u:N(o.u) };
 }
-function cleanDel(o){
+function cleanDel(o){   // éléments supprimés et photos retirées (identifiant → date) : gardés tant qu'ils restent en nombre raisonnable
   const r={}; if(!o || typeof o!=='object') return r;
-  Object.keys(o).slice(-5000).forEach(k=>{ if(/^[\w-]{1,64}$/.test(k) && Number.isFinite(+o[k])) r[k]=+o[k]; });
+  Object.keys(o).slice(-100000).forEach(k=>{ if(/^[\w-]{1,64}$/.test(k) && Number.isFinite(+o[k])) r[k]=+o[k]; });
   return r;
 }
 function cleanReserve(o){ const b=cleanBase(o);
   return Object.assign(b,{ gravite:ONE(o.gravite,['mineure','majeure','bloquante'],'mineure'), statut:ONE(o.statut,['lever','levee'],'lever'),
     delai:S(o.delai,100), dateLevee:D(o.dateLevee), fromPoint:o.fromPoint?ID(o.fromPoint,'i'):'' }); }
-function cleanPoint(o){ const b=cleanBase(o);
+function cleanPoint(o){ const vis=o.visiteId?ID(o.visiteId,'v'):'', b=cleanBase(o,vis);
   return Object.assign(b,{ type:ONE(o.type,Object.keys(TYPES),'afaire'), prio:ONE(o.prio,['normale','urgente'],'normale'),
     statut:ONE(o.statut,['ouvert','fait'],'ouvert'), echeance:D(o.echeance), dateFait:D(o.dateFait),
-    visiteId:o.visiteId?ID(o.visiteId,'v'):'', doneVisiteId:o.doneVisiteId?ID(o.doneVisiteId,'v'):'', reserveId:o.reserveId?ID(o.reserveId,'i'):'' }); }
-function cleanVisite(o){ o=o||{};
-  return { id:ID(o.id,'v'), num:N(o.num), date:D(o.date), meteo:S(o.meteo,100), effectifs:S(o.effectifs,500),
-    presents:S(o.presents,2000), avancement:S(o.avancement), prochaine:D(o.prochaine), u:N(o.u) }; }
+    visiteId:vis, doneVisiteId:o.doneVisiteId?ID(o.doneVisiteId,'v'):'', reserveId:o.reserveId?ID(o.reserveId,'i'):'' }); }
+function cleanVisite(o){ o=o||{}; const id=ID(o.id,'v'), ph=cleanPhotos(o,id,'');
+  return { id, num:N(o.num), date:D(o.date), meteo:S(o.meteo,100), effectifs:S(o.effectifs,500),
+    presents:S(o.presents,2000), avancement:S(o.avancement), prochaine:D(o.prochaine), photos:ph.photos, pm:ph.pm, u:N(o.u) }; }
 function cleanChantier(o){
   o=o||{}; const c=newChantier();
   c.id=ID(o.id,'c'); c.nom=S(o.nom,200); c.adresse=S(o.adresse,300); c.ref=S(o.ref,200); c.moa=S(o.moa,300); c.moe=S(o.moe,300);
@@ -667,8 +714,9 @@ function fromLegacy(o){
 /* ---------- État ---------- */
 let idx = { v:3, chantiers:[], settings:{} };   // index : résumé de chaque chantier (sans photos)
 let ch = null;                                   // chantier ouvert (complet)
-const ui = { module:'suivi', view:'liste', filtre:{suivi:'ouverts', opr:'all'}, lot:'', planId:null };
-let edit = null;                                 // {mod, id, photos, planRef}
+// suivi : 'visites' (liste des visites), 'visite' (page de la visite ui.visite) ou 'points' (tous les points du chantier)
+const ui = { module:'suivi', suivi:'visites', visite:null, view:'liste', filtre:{suivi:'ouverts', opr:'all'}, lot:'', planId:null };
+let edit = null;                                 // {mod, id, photos, pm, planRef}
 
 function summary(c){
   const ouverts=c.suivi.points.filter(p=>p.statut!=='fait');
@@ -804,7 +852,7 @@ async function openChantier(id, silent){
   try{ c=await IDB.get('ch:'+id); }catch(e){}
   if(!c){ if(!silent) toast('Chantier introuvable'); idx.chantiers=idx.chantiers.filter(x=>x.id!==id); await saveIdx(); return showHome(); }
   ch=cleanChantier(c); noterEmpreintes(ch); closeAllSheets(); setPlacing(false);
-  ui.module=ch.lastModule||'suivi'; ui.view='liste'; ui.lot=''; ui.planId=ch.plans[0]?ch.plans[0].id:null; view._init=false;
+  ui.module=ch.lastModule||'suivi'; ui.suivi='visites'; ui.visite=null; ui.view='liste'; ui.lot=''; ui.planId=ch.plans[0]?ch.plans[0].id:null; view._init=false;
   sessionSet('ouvert',ch.id);
   $('#vHome').hidden=true; $('#vCh').hidden=false; $('#chHead').hidden=false;
   $('#btnBack').hidden=false; $('#ctitle').hidden=false; $('#btnExport').hidden=false; $('#logo').hidden=true; $('#hsp').hidden=true;
@@ -815,6 +863,21 @@ window.addEventListener('popstate',()=>{ if(anySheetOpen()){ closeAllSheets(); r
 
 function curVisite(){ return ch.suivi.visites.find(v=>v.id===ch.suivi.cur) || null; }
 function visiteById(id){ return ch.suivi.visites.find(v=>v.id===id) || null; }
+function derniereVisite(){ return ch.suivi.visites.reduce((m,v)=>(!m||v.num>m.num)?v:m,null); }
+const numVisite = id => { const x=visiteById(id); return x?x.num:0; };
+const photosDeVisite = (p,vid) => p.photos.filter((_,k)=>p.pm[k].v===vid);
+const priseA = (p,vid) => p.pm.some(m=>m.v===vid);   // une photo du point a été prise à cette visite
+/* Les points d'une visite : relevés ce jour-là, suivis ce jour-là (photo prise ou soldé à cette visite),
+   et ceux d'avant encore ouverts à la date de la visite. */
+function pointsDeVisite(v){
+  const pts=ch.suivi.points;
+  const releves=pts.filter(p=>p.visiteId===v.id);
+  const suivis=pts.filter(p=>p.visiteId!==v.id && (p.doneVisiteId===v.id || priseA(p,v.id)));
+  const vus=new Set([...releves,...suivis].map(p=>p.id));
+  const avant=pts.filter(p=>!vus.has(p.id) && numVisite(p.visiteId)<v.num && (p.statut!=='fait' || numVisite(p.doneVisiteId)>v.num));
+  return {releves, suivis, avant};
+}
+function ouvrirVisite(id){ ui.suivi='visite'; ui.visite=id; ch.suivi.cur=id; ui.lot=''; ui.view='liste'; setPlacing(false); render(); window.scrollTo(0,0); }
 function lotsConnus(){
   const fromCh=(ch.entreprises||'').split(/\r?\n/).map(s=>s.trim());
   return uniq([...fromCh, ...ch.suivi.points.map(p=>p.lot), ...ch.opr.reserves.map(r=>r.lot)]);
@@ -832,7 +895,7 @@ function matchFiltre(it){
   }
   const cv=ch.suivi.cur;
   if(f==='ouverts') return it.statut!=='fait';
-  if(f==='visite') return it.visiteId===cv || it.doneVisiteId===cv;
+  if(f==='visite') return it.visiteId===cv || it.doneVisiteId===cv || priseA(it,cv);
   if(f==='retard') return estRetard(it);
   if(f==='urgents') return it.statut!=='fait' && it.prio==='urgente';
   if(f==='securite') return it.type==='securite';
@@ -852,28 +915,35 @@ function render(){
   $('#ctA').textContent=ch.adresse||'Toucher pour renseigner le chantier';
   $$('.modseg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
 
-  // barre de contexte
+  // barre de contexte : rien sur la liste des visites ; « ‹ Visites » + la visite (ou « tous les points ») en dessous
   const bar=$('#ctxBar');
   if(m==='suivi'){
-    const v=curVisite();
-    bar.classList.toggle('vide',!v);
-    $('#ctxT').textContent = v ? `Visite n°${v.num}${v.date?' · '+frDate(v.date):''}${v.meteo?' · '+v.meteo:''}` : 'Aucune visite — démarrer la visite n°1';
-    $('#ctxNew').hidden=!v;
+    if(ui.suivi==='visite'){ if(visiteById(ui.visite)) ch.suivi.cur=ui.visite; else ui.suivi='visites'; }   // visite supprimée sur l'autre appareil
+    if(ui.suivi==='visites'){ const d=derniereVisite(); if(d) ch.suivi.cur=d.id; }                          // depuis la liste, on travaille sur la dernière visite
+    const v=curVisite(), niv=ui.suivi;
+    $('#ctxRow').hidden = niv==='visites'; $('#ctxBack').hidden = niv==='visites';
+    bar.classList.remove('vide'); $('#ctxChev').hidden = niv!=='visite';
+    $('#ctxT').textContent = niv==='points' ? 'Tous les points du chantier'
+      : v ? `Visite n°${v.num}${v.date?' · '+frDate(v.date):''}${v.meteo?' · '+v.meteo:''}` : '';
     const pts=ch.suivi.points, ouv=pts.filter(p=>p.statut!=='fait');
     $('#stats').innerHTML=stat(ouv.length,'Ouverts','terra')+stat(ouv.filter(p=>p.echeance&&p.echeance<today).length,'En retard','rouge')+stat(pts.length-ouv.length,'Soldés','vert');
   } else {
     const o=ch.opr;
+    $('#ctxRow').hidden=false; $('#ctxBack').hidden=true; $('#ctxChev').hidden=false;
     bar.classList.toggle('vide',!o.date);
     $('#ctxT').textContent = o.date ? `OPR du ${frDate(o.date)}` : 'Renseigner la séance d\'OPR (date, présents)';
-    $('#ctxNew').hidden=true;
     const rs=o.reserves, lev=rs.filter(r=>r.statut==='levee').length;
     $('#stats').innerHTML=stat(rs.length,'Réserves','')+stat(rs.length-lev,'À lever','terra')+stat(lev,'Levées','vert');
   }
 
-  // filtres
+  // filtres (pas sur la liste des visites ni sur la page d'une visite : ses rubriques en tiennent lieu)
   const lots=uniq(MODS[m].arr(ch).map(i=>i.lot)).sort((a,b)=>a.localeCompare(b,'fr'));
   if(ui.lot && !lots.includes(ui.lot)) ui.lot='';
-  $('#filtres').innerHTML = FILTRES[m].map(([k,t])=>`<button class="chip ${ui.filtre[m]===k?'on':''}" data-f="${k}">${t}</button>`).join('')
+  const sansFiltres = m==='suivi' && ui.suivi!=='points';
+  if(sansFiltres) ui.lot='';
+  $('#filtres').hidden=sansFiltres;
+  const cv=m==='suivi'?curVisite():null;
+  $('#filtres').innerHTML = sansFiltres ? '' : FILTRES[m].map(([k,t])=>`<button class="chip ${ui.filtre[m]===k?'on':''}" data-f="${k}">${k==='visite'&&cv?'Visite n°'+cv.num:t}</button>`).join('')
     + (lots.length?`<select class="chip ${ui.lot?'on':''}" id="fLot" aria-label="Filtrer par entreprise"><option value="">Toutes entreprises</option>${lots.map(l=>`<option ${l===ui.lot?'selected':''} value="${esc(l)}">${esc(l)}</option>`).join('')}</select>`:'');
   $$('#filtres button.chip').forEach(b=>b.onclick=()=>{ ui.filtre[m]=b.dataset.f; render(); });
   const fl=$('#fLot'); if(fl) fl.onchange=()=>{ ui.lot=fl.value; render(); };
@@ -881,7 +951,7 @@ function render(){
   const planMode=ui.view==='plan';
   $('#tabListe').classList.toggle('on',!planMode); $('#tabPlan').classList.toggle('on',planMode);
   $('#planView').hidden=!planMode; $('#liste').hidden=planMode;
-  $('#fab').hidden=planMode; $('#fab').textContent='＋ '+MODS[m].Mot;
+  $('#fab').hidden=planMode; $('#fab').textContent = m==='suivi'&&ui.suivi==='visites' ? '＋ Nouvelle visite' : '＋ '+MODS[m].Mot;
   refreshDatalists();
   if(planMode){ renderPlan(); return; }
   renderListe();
@@ -890,6 +960,8 @@ function stat(n,l,c){ return `<div class="stat ${c}"><div class="n">${n}</div><d
 
 function renderListe(){
   const m=ui.module, all=MODS[m].arr(ch), box=$('#liste');
+  if(m==='suivi' && ui.suivi==='visites') return renderVisites(box);
+  if(m==='suivi' && ui.suivi==='visite') return renderVisite(box);
   if(!all.length){
     box.innerHTML = m==='suivi'
       ? `<div class="vide-msg"><div class="big">📝</div>Aucun point de suivi.<br>Pendant ta visite, appuie sur <b>＋ Point</b> : photo, endroit, entreprise, ce qu'il y a à faire.</div>`
@@ -904,10 +976,89 @@ function renderListe(){
   box.innerHTML=list.map(it=>carte(m,it)).join('');
   $$('#liste .carte').forEach(el=>el.onclick=()=>openItem(m,el.dataset.id));
 }
-function carte(m,it){
+const pl = (n,mot) => n+' '+mot+(n>1?'s':'');
+
+/* Liste des visites du chantier, la plus récente en haut */
+function renderVisites(box){
+  const vs=[...ch.suivi.visites].sort((a,b)=>b.num-a.num), pts=ch.suivi.points, ouv=pts.filter(p=>p.statut!=='fait').length;
+  const tous = pts.length ? `<button class="lien-tous" id="lienTous">📋 Tous les points du chantier<span class="tag ${ouv?'terra':''}">${pl(ouv,'ouvert')}</span><span class="chev">›</span></button>` : '';
+  if(!vs.length){
+    box.innerHTML=tous+`<div class="vide-msg"><div class="big">🗓️</div>Aucune visite pour l'instant.<br>Le jour où tu passes sur le chantier, appuie sur <b>＋ Nouvelle visite</b> : ses photos et ses points resteront rangés dans cette visite.</div>`;
+  } else {
+    box.innerHTML=vs.map((v,i)=>{
+      const {releves,suivis}=pointsDeVisite(v), soldes=pts.filter(p=>p.doneVisiteId===v.id).length;
+      const phs=[...v.photos, ...pts.flatMap(p=>photosDeVisite(p,v.id))], vues=phs.filter(DISPO);
+      const tags=[];
+      if(releves.length) tags.push(`<span class="tag terra">${pl(releves.length,'relevé')}</span>`);
+      if(suivis.length) tags.push(`<span class="tag bleu">${pl(suivis.length,'suivi')}</span>`);
+      if(soldes) tags.push(`<span class="tag vert">${pl(soldes,'soldé')}</span>`);
+      tags.push(`<span class="tag">📷 ${pl(phs.length,'photo')}</span>`);
+      const strip = vues.length ? `<div class="vc-strip">${vues.slice(0,5).map(x=>`<img src="${x}" alt="">`).join('')}${vues.length>5?`<div class="plus">+${vues.length-5}</div>`:''}</div>` : '';
+      return `<button class="vcard" data-id="${esc(v.id)}"><div class="vc-l1"><span class="vc-num">Visite n°${v.num}</span>
+        <span class="vc-date">${v.date?esc(longDate(v.date)):'sans date'}${v.meteo?' · '+esc(v.meteo):''}</span>${i===0?'<span class="tag bleu">dernière</span>':''}<span class="vc-chev">›</span></div>
+        <div class="cc-tags">${tags.join('')}</div>${strip}</button>`;
+    }).join('')+tous;
+  }
+  $$('#liste .vcard').forEach(b=>b.onclick=()=>ouvrirVisite(b.dataset.id));
+  const t=$('#lienTous'); if(t) t.onclick=()=>{ ui.suivi='points'; render(); window.scrollTo(0,0); };
+}
+
+/* Page d'une visite : ses photos, ses points, et ce qui reste ouvert des visites d'avant */
+function renderVisite(box){
+  const v=curVisite(); if(!v){ ui.suivi='visites'; return render(); }
+  const {releves,suivis,avant}=pointsDeVisite(v);
+  const tri=l=>[...l].sort((a,b)=>(a.statut==='fait')-(b.statut==='fait') || (b.prio==='urgente')-(a.prio==='urgente') || a.num-b.num);
+  const rubrique=(t,l,vide)=>`<div class="grp">${t} (${l.length})</div>`+(l.length?tri(l).map(it=>carte('suivi',it,v.id)).join(''):`<p class="hint" style="margin:0 2px 8px">${vide}</p>`);
+  const photos=v.photos.map((p,k)=>DISPO(p)
+      ? `<div class="photo"><img src="${p}" alt="Photo ${k+1}"><button class="x" data-f="${esc(v.pm[k].i)}" aria-label="Retirer la photo">×</button></div>`
+      : `<div class="photo absente" title="Photo prise sur ton autre appareil, effacée du serveur après 60 jours"><span>📱</span>Sur l'autre appareil<button class="x" data-f="${esc(v.pm[k].i)}" aria-label="Retirer la photo">×</button></div>`).join('');
+  box.innerHTML=`<div class="grp">Photos de la visite (${v.photos.length})</div>
+    <div class="photos">${photos}<button class="addphoto" id="vAddCam"><span class="pic">📷</span>Photo</button><button class="addphoto" id="vAddGal"><span class="pic">🖼️</span>Galerie</button></div>
+    ${v.photos.length?'':`<p class="hint">Vues d'ensemble, avancement… Pour un constat précis, prends la photo dans le point (＋ Point).</p>`}
+    ${v.avancement?`<div class="grp">Avancement</div><div class="vtxt">${esc(v.avancement)}</div>`:''}
+    ${rubrique('Relevés lors de cette visite',releves,'Aucun point relevé : appuie sur ＋ Point.')}
+    ${suivis.length?rubrique('Suivis lors de cette visite',suivis,''):''}
+    ${avant.length?rubrique('Encore ouverts des visites précédentes',avant,''):''}`;
+  $$('#liste .carte').forEach(el=>el.onclick=()=>openItem('suivi',el.dataset.id));
+  $$('#liste .photo img').forEach(im=>im.onclick=()=>zoomImg(im.src));
+  $$('#liste .photo .x').forEach(b=>b.onclick=()=>{
+    if(!confirm('Retirer cette photo de la visite ?')) return;
+    // la synchro a pu remplacer le chantier depuis l'affichage : on retrouve la photo par son identifiant
+    const x=visiteById(v.id), k=x?x.pm.findIndex(m=>m.i===b.dataset.f):-1; if(k<0){ render(); return; }
+    x.photos.splice(k,1); x.pm.splice(k,1); ch.del[b.dataset.f]=Date.now(); persist(); render();
+  });
+  const choisir=inp=>{ cibleVisite={c:ch.id, v:v.id}; $(inp).click(); };
+  $('#vAddCam').onclick=()=>choisir('#vFileCam');
+  $('#vAddGal').onclick=()=>choisir('#vFileGal');
+}
+let cibleVisite=null;   // {c, v} : chantier et visite affichés quand on a touché « Photo » ou « Galerie »
+async function addPhotosVisite(e){
+  const cible=cibleVisite || (ch && ui.suivi==='visite' ? {c:ch.id, v:ui.visite} : null);
+  const files=[...e.target.files]; e.target.value=''; cibleVisite=null; if(!files.length||!cible) return;
+  toast('Traitement des photos…');
+  const out=[]; for(const f of files){ const d=await compress(f,1400,0.66); if(d) out.push(d); }
+  // la synchro a pu remplacer le chantier pendant le traitement : on relit la visite visée, dans le même chantier
+  const v=ch&&ch.id===cible.c&&visiteById(cible.v);
+  if(!v){ toast('Photos non ajoutées : le chantier ou la visite a changé pendant le traitement'); return; }
+  const place=Math.max(0,PH_MAX-v.photos.length);
+  if(out.length>place) toast(`${PH_MAX} photos au plus par visite`);
+  for(const d of out.slice(0,place)){ v.photos.push(d); v.pm.push(nouvellePhoto('')); }
+  persist(); render();
+}
+$('#vFileCam').onchange=addPhotosVisite; $('#vFileGal').onchange=addPhotosVisite;
+
+/* Carte d'un point ; vid = page d'une visite : vignette et nombre de photos de cette visite seulement */
+function carte(m,it,vid){
   const loc=[it.niveau,it.local,it.empl].filter(Boolean).join(' · ');
-  const p0=it.photos.find(IMG), vign=p0?`<img class="vign" src="${p0}" alt="">`:`<div class="vign">📷</div>`;
-  const np=it.photos.length, plan=it.planId?`<span class="pin-badge">📍 plan</span>`:'';
+  const phs=vid?photosDeVisite(it,vid):it.photos;
+  let p0=phs.find(DISPO), avant=false;
+  if(!p0 && vid){   // pas de photo ce jour-là : une photo de la visite antérieure la plus récente, en grisé
+    const n=numVisite(vid); let best=-1;
+    it.photos.forEach((p,k)=>{ const nk=numVisite(it.pm[k].v); if(DISPO(p) && nk<n && nk>=best){ best=nk; p0=p; } });
+    avant=!!p0;
+  }
+  const vign=p0?`<img class="vign${avant?' avant':''}" src="${p0}" alt=""${avant?' title="Photo d\'une visite précédente"':''}>`:`<div class="vign">📷</div>`;
+  const np=phs.length, plan=it.planId?`<span class="pin-badge">📍 plan</span>`:'';
   let tag, st, extra='';
   if(m==='opr'){
     tag=`<span class="grav ${it.gravite}">${it.gravite}</span>`;
@@ -938,9 +1089,9 @@ $('#ctitle').onclick=()=>openChantierSheet(false);
 $$('.modseg button').forEach(b=>b.onclick=()=>{ ui.module=b.dataset.m; ch.lastModule=ui.module; ui.lot=''; persist(); render(); });
 $('#tabListe').onclick=()=>{ ui.view='liste'; setPlacing(false); render(); };
 $('#tabPlan').onclick=()=>{ ui.view='plan'; window.scrollTo(0,0); render(); };
-$('#ctxBar').onclick=()=>{ if(ui.module==='suivi'){ curVisite()?openVisite(ch.suivi.cur):newVisite(); } else openOpr(); };
-$('#ctxNew').onclick=()=>newVisite();
-$('#fab').onclick=()=>openItem(ui.module,null);
+$('#ctxBar').onclick=()=>{ if(ui.module!=='suivi') openOpr(); else if(ui.suivi==='visite' && curVisite()) openVisite(ch.suivi.cur); };
+$('#ctxBack').onclick=()=>{ ui.suivi='visites'; ui.view='liste'; setPlacing(false); render(); window.scrollTo(0,0); };
+$('#fab').onclick=()=>{ if(ui.module==='suivi' && ui.suivi==='visites') newVisite(); else openItem(ui.module,null); };
 $('#btnExport').onclick=()=>{ ui.module==='suivi'?exportCR():exportPV(); };
 $('#hNew').onclick=()=>openChantierSheet(true);
 
@@ -969,7 +1120,11 @@ function renderPlan(){
   if(!IMG(plan.img)){ canvas.innerHTML=`<div class="plan-absent">Ce plan n'est pas encore arrivé sur cet appareil : il arrivera à la prochaine synchronisation.</div>`; return; }
   canvas.innerHTML=`<img id="planImg" src="${plan.img}" alt="">`;
   const img=$('#planImg');
-  const pins=MODS[m].arr(ch).filter(it=>it.planId===plan.id && it.px!=null && matchFiltre(it));
+  let pins=MODS[m].arr(ch).filter(it=>it.planId===plan.id && it.px!=null);
+  if(m==='suivi' && ui.suivi==='visite' && curVisite()){   // page d'une visite : ses points seulement
+    const s=pointsDeVisite(curVisite()), ids=new Set([...s.releves,...s.suivis,...s.avant].map(p=>p.id));
+    pins=pins.filter(it=>ids.has(it.id));
+  } else pins=pins.filter(matchFiltre);
   const go=()=>{
     pins.forEach(it=>{
       const el=document.createElement('button');
@@ -1207,7 +1362,7 @@ async function storeInfo(){
 function openItem(mod,id,planRef){
   const arr=MODS[mod].arr(ch), it=id?arr.find(x=>x.id===id):null;
   if(id && !it) return;
-  edit={mod, id:it?it.id:null, photos:it?[...it.photos]:[], planRef: it ? (it.planId?{planId:it.planId,px:it.px,py:it.py}:null) : (planRef||null)};
+  edit={mod, id:it?it.id:null, photos:it?[...it.photos]:[], pm:it?it.pm.map(m=>Object.assign({},m)):[], planRef: it ? (it.planId?{planId:it.planId,px:it.px,py:it.py}:null) : (planRef||null)};
   $('#iTitre').textContent = it ? label(mod,it) : (mod==='opr'?'Nouvelle réserve':'Nouveau point');
   $('#iDelete').style.visibility = it?'visible':'hidden';
   $('#iNiveau').value=it?it.niveau:''; $('#iLocal').value=it?it.local:''; $('#iEmpl').value=it?it.empl:'';
@@ -1246,22 +1401,42 @@ function renderPlanLink(){
     };
   } else box.innerHTML='';
 }
+/* Photos de la fiche. Point de suivi : celles de la visite en cours d'abord (on y ajoute), puis celles des visites
+   précédentes, rangées par visite. Réserve : une seule série. */
 function renderEditPhotos(){
   const box=$('#iPhotos');
-  box.innerHTML=edit.photos.map((p,i)=>IMG(p)
-      ? `<div class="photo"><img src="${p}" data-i="${i}" alt="Photo ${i+1}"><button class="x" data-i="${i}" aria-label="Retirer la photo">×</button></div>`
-      : `<div class="photo absente" title="Photo prise sur ton autre appareil, effacée du serveur après 60 jours"><span>📱</span>Sur l'autre appareil<button class="x" data-i="${i}" aria-label="Retirer la photo">×</button></div>`).join('')
-    + `<button class="addphoto" id="iAddCam"><span class="pic">📷</span>Photo</button><button class="addphoto" id="iAddGal"><span class="pic">🖼️</span>Galerie</button>`;
-  $$('#iPhotos .x').forEach(b=>b.onclick=()=>{ edit.photos.splice(+b.dataset.i,1); renderEditPhotos(); });
+  const vig=i=>DISPO(edit.photos[i])
+      ? `<div class="photo"><img src="${edit.photos[i]}" alt="Photo ${i+1}"><button class="x" data-i="${i}" aria-label="Retirer la photo">×</button></div>`
+      : `<div class="photo absente" title="Photo prise sur ton autre appareil, effacée du serveur après 60 jours"><span>📱</span>Sur l'autre appareil<button class="x" data-i="${i}" aria-label="Retirer la photo">×</button></div>`;
+  const ajout=`<button class="addphoto" id="iAddCam"><span class="pic">📷</span>Photo</button><button class="addphoto" id="iAddGal"><span class="pic">🖼️</span>Galerie</button>`;
+  const tous=edit.photos.map((_,i)=>i);
+  if(edit.mod!=='suivi') box.innerHTML=`<div class="photos">${tous.map(vig).join('')}${ajout}</div>`;
+  else {
+    const cv=curVisite(), cid=cv?cv.id:'', vis=i=>edit.pm[i].v||'';   // pas encore de visite : la n°1 sera créée à l'enregistrement
+    let h=`<div class="phgrp">${cv?`Cette visite — n°${cv.num}${cv.date?' du '+frDate(cv.date):''}`:'Cette visite (n°1, créée à l\'enregistrement)'}</div>
+      <div class="photos">${tous.filter(i=>vis(i)===cid).map(vig).join('')}${ajout}</div>`;
+    const autres=uniq(tous.filter(i=>vis(i)!==cid).map(vis).map(x=>x||'∅'))
+      .map(id=>({id, v:visiteById(id)})).sort((a,b)=>(b.v?b.v.num:-1)-(a.v?a.v.num:-1));
+    for(const g of autres){
+      h+=`<div class="phgrp">${g.v?`Visite n°${g.v.num}${g.v.date?' du '+frDate(g.v.date):''}`:'Autres photos'}</div>
+        <div class="photos">${tous.filter(i=>(vis(i)||'∅')===g.id).map(vig).join('')}</div>`;
+    }
+    box.innerHTML=h;
+  }
+  $$('#iPhotos .x').forEach(b=>b.onclick=()=>{ edit.photos.splice(+b.dataset.i,1); edit.pm.splice(+b.dataset.i,1); renderEditPhotos(); });
   $$('#iPhotos .photo img').forEach(im=>im.onclick=()=>zoomImg(im.src));
   $('#iAddCam').onclick=()=>$('#iFileCam').click();
   $('#iAddGal').onclick=()=>$('#iFileGal').click();
 }
 async function addPhotos(e){
-  const files=[...e.target.files]; e.target.value=''; if(!files.length||!edit) return;
+  const files=[...e.target.files], e0=edit; e.target.value=''; if(!files.length||!e0) return;
   toast('Traitement des photos…');
-  for(const f of files){ const d=await compress(f,1400,0.66); if(d) edit.photos.push(d); }
-  renderEditPhotos();
+  const vid=e0.mod==='suivi'&&ch.suivi.cur||'';
+  for(const f of files){
+    if(e0.photos.length>=PH_MAX){ toast(`${PH_MAX} photos au plus par fiche`); break; }
+    const d=await compress(f,1400,0.66); if(d){ e0.photos.push(d); e0.pm.push(nouvellePhoto(vid)); }
+  }
+  if(edit===e0) renderEditPhotos();   // fiche fermée entre-temps : les photos restent dans sa copie, rien ne part ailleurs
 }
 $('#iFileCam').onchange=addPhotos; $('#iFileGal').onchange=addPhotos;
 function zoomImg(src){ const z=document.createElement('div'); z.className='zoom'; z.innerHTML=`<img src="${src}" alt="">`; z.onclick=()=>z.remove(); document.body.appendChild(z); }
@@ -1269,7 +1444,7 @@ function zoomImg(src){ const z=document.createElement('div'); z.className='zoom'
 function saveItem(silent){
   const mod=edit.mod, arr=MODS[mod].arr(ch);
   const base={ niveau:$('#iNiveau').value.trim(), local:$('#iLocal').value.trim(), empl:$('#iEmpl').value.trim(),
-    lot:$('#iLot').value.trim(), desc:$('#iDesc').value.trim(), photos:[...edit.photos],
+    lot:$('#iLot').value.trim(), desc:$('#iDesc').value.trim(), photos:[...edit.photos], pm:edit.pm.map(m=>Object.assign({},m)),
     planId:edit.planRef?edit.planRef.planId:null, px:edit.planRef?edit.planRef.px:null, py:edit.planRef?edit.planRef.py:null };
   if(!base.desc && !base.photos.length && !base.planId){ toast('Ajoute une description, une photo ou un point sur le plan'); return false; }
   let it=edit.id?arr.find(x=>x.id===edit.id):null;
@@ -1279,6 +1454,7 @@ function saveItem(silent){
     Object.assign(base,{ type:getSeg('#iType')||'afaire', prio:getSeg('#iPrio')||'normale', statut,
       echeance:$('#iEcheance').value, dateFait: statut==='fait' ? ($('#iDateFait').value||todayISO()) : '' });
     if(isNew){ if(!curVisite()) createVisite(); base.visiteId=ch.suivi.cur; }
+    base.pm.forEach(m=>{ if(!m.v) m.v=ch.suivi.cur||''; });   // photo prise avant la création de la visite n°1
     const wasDone = it && it.statut==='fait';
     if(statut==='fait' && !wasDone) base.doneVisiteId=ch.suivi.cur||'';
     if(statut!=='fait') base.doneVisiteId='';
@@ -1287,7 +1463,11 @@ function saveItem(silent){
     Object.assign(base,{ gravite:getSeg('#iGrav')||'mineure', statut, delai:$('#iDelai').value.trim(),
       dateLevee: statut==='levee' ? ($('#iDateLevee').value||todayISO()) : '' });
   }
-  if(it) Object.assign(it,base);
+  if(it){   // photos retirées : une trace par photo, pour qu'une fusion ne les fasse pas revenir
+    const gardees=new Set(base.pm.map(m=>m.i)), t=Date.now();
+    it.pm.forEach(m=>{ if(!gardees.has(m.i)) ch.del[m.i]=t; });
+    Object.assign(it,base);
+  }
   else { const c=mod==='opr'?ch.opr:ch.suivi; c.seq+=1; it=Object.assign({id:genId('i'), num:c.seq, created:todayISO()},base); arr.push(it); }
   edit.id=it.id;
   persist();
@@ -1310,7 +1490,8 @@ $('#iToRes').onclick=()=>{
   if(!r){
     ch.opr.seq+=1;
     r=cleanReserve({ id:genId('i'), num:ch.opr.seq, created:todayISO(), niveau:p.niveau, local:p.local, empl:p.empl, lot:p.lot,
-      desc:p.desc, photos:p.photos, planId:p.planId, px:p.px, py:p.py, gravite:(p.prio==='urgente'||p.type==='securite')?'majeure':'mineure',
+      desc:p.desc, photos:p.photos, pm:p.photos.map(()=>nouvellePhoto('')),   // copies propres : retirer une photo du point ne touche pas la réserve
+      planId:p.planId, px:p.px, py:p.py, gravite:(p.prio==='urgente'||p.type==='securite')?'majeure':'mineure',
       statut:'lever', fromPoint:p.id });
     ch.opr.reserves.push(r); p.reserveId=r.id; persist();
     toast(`Réserve ${label('opr',r)} créée dans les OPR`);
@@ -1356,20 +1537,18 @@ async function deleteChantier(){
 let visiteEdit=null;
 function createVisite(){
   const s=ch.suivi; s.vseq+=1;
-  const prev=s.visites.reduce((m,v)=>(!m||v.num>m.num)?v:m,null);
+  const prev=derniereVisite();
   const v=cleanVisite({id:genId('v'), num:s.vseq, date:todayISO(), presents:prev?prev.presents:''});
   s.visites.push(v); s.cur=v.id; persist(); return v;
 }
 function newVisite(){
-  const cv=curVisite();
-  if(cv && cv.date===todayISO() && !confirm(`La visite n°${cv.num} est déjà datée d'aujourd'hui.\nCréer quand même une nouvelle visite ?`)) return;
-  const v=createVisite(); ui.filtre.suivi='ouverts'; render(); openVisite(v.id); toast(`Visite n°${v.num} démarrée`);
+  const der=derniereVisite();
+  if(der && der.date===todayISO() && !confirm(`La visite n°${der.num} est déjà datée d'aujourd'hui.\nCréer quand même une nouvelle visite ?`)) return;
+  const v=createVisite(); ouvrirVisite(v.id); openVisite(v.id); toast(`Visite n°${v.num} démarrée`);
 }
 function openVisite(id){
   const v=visiteById(id); if(!v) return; visiteEdit=v.id;
   $('#vTitre').textContent=`Visite n°${v.num}`;
-  $('#vChips').innerHTML = ch.suivi.visites.length>1 ? [...ch.suivi.visites].sort((a,b)=>b.num-a.num).map(x=>`<button class="chip ${x.id===v.id?'on':''}" data-id="${esc(x.id)}">n°${x.num}${x.date?' · '+frDate(x.date).slice(0,5):''}</button>`).join('') : '';
-  $$('#vChips .chip').forEach(b=>b.onclick=()=>{ ch.suivi.cur=b.dataset.id; persist(); render(); openVisite(b.dataset.id); });
   $('#vDate').value=v.date; $('#vMeteo').value=v.meteo; $('#vEffectifs').value=v.effectifs;
   $('#vPresents').value=v.presents; $('#vAvancement').value=v.avancement; $('#vProchaine').value=v.prochaine;
   openSheet('Visite');
@@ -1385,10 +1564,12 @@ $('#vDelete').onclick=()=>{
   const v=visiteById(visiteEdit); if(!v) return;
   const n=ch.suivi.points.filter(p=>p.visiteId===v.id).length;
   if(n){ toast(`Impossible : ${n} point${n>1?'s':''} relevé${n>1?'s':''} à cette visite`); return; }
-  if(!confirm(`Supprimer la visite n°${v.num} ?`)) return;
+  const nph=ch.suivi.points.reduce((s,p)=>s+photosDeVisite(p,v.id).length,0);
+  if(nph){ toast(`Impossible : ${nph} photo${nph>1?'s':''} de points prise${nph>1?'s':''} à cette visite`); return; }
+  if(!confirm(`Supprimer la visite n°${v.num}${v.photos.length?` et ses ${pl(v.photos.length,'photo')}`:''} ?`)) return;
   ch.suivi.points.forEach(p=>{ if(p.doneVisiteId===v.id) p.doneVisiteId=''; });
   ch.suivi.visites=ch.suivi.visites.filter(x=>x.id!==v.id);
-  const last=ch.suivi.visites.reduce((m,x)=>(!m||x.num>m.num)?x:m,null); ch.suivi.cur=last?last.id:null;
+  const last=derniereVisite(); ch.suivi.cur=last?last.id:null; ui.suivi='visites';
   persist(); closeSheet('Visite'); render(); toast('Visite supprimée');
 };
 
@@ -1438,7 +1619,7 @@ function enTete(kicker,titre){
 }
 function metaRows(rows){ return `<table class="meta">${rows.filter(r=>r[1]).map(([k,v])=>`<tr><td class="k">${k}</td><td>${v}</td></tr>`).join('')}</table>`; }
 function locOf(it){ return esc([it.niveau,it.local,it.empl].filter(Boolean).join(' / ')||'—'); }
-function photosOf(it){ return it.photos.filter(IMG).map(p=>`<img class="pvphoto" src="${p}" alt="">`).join(''); }
+function photosOf(it,vid){ return (vid?photosDeVisite(it,vid):it.photos).filter(IMG).map(p=>`<img class="pvphoto" src="${p}" alt="">`).join(''); }
 const multiline = s => esc(s).replace(/\n/g,'<br>');
 async function imprimer(titre){
   const pv=$('#pv');
@@ -1458,27 +1639,32 @@ async function exportCR(){
   // état à la date de cette visite : relevé au plus tard à cette visite, et pas encore soldé à ce moment-là
   const ouverts=pts.filter(p=>vnum(p.visiteId)<=v.num && (p.statut!=='fait' || vnum(p.doneVisiteId)>v.num));
   const soldes=pts.filter(p=>p.doneVisiteId===v.id);
+  const dejaLa=new Set([...ouverts,...soldes].map(p=>p.id));
+  const autres=pts.filter(p=>!dejaLa.has(p.id) && priseA(p,v.id));   // déjà soldés, mais photographiés à cette visite
   const nouveaux=new Set(pts.filter(p=>p.visiteId===v.id).map(p=>p.id));
   const parLot={}; ouverts.forEach(p=>{ (parLot[p.lot||'Sans entreprise désignée']=parLot[p.lot||'Sans entreprise désignée']||[]).push(p); });
   const lots=Object.keys(parLot).sort((a,b)=>a.localeCompare(b,'fr'));
   const ligne=p=>{
     const ret=p.echeance && p.echeance<(v.date||todayISO()) && p.statut!=='fait';
     return `<tr><td class="rnum">${label('suivi',p)}${nouveaux.has(p.id)?'<br><small>nouveau</small>':''}</td><td>${locOf(p)}</td>
-    <td>${multiline(p.desc||'')}<div>${photosOf(p)}</div></td>
+    <td>${multiline(p.desc||'')}<div>${photosOf(p,v.id)}</div></td>
     <td>${TYPES[p.type]}${p.prio==='urgente'?'<br><span class="rouge">URGENT</span>':''}</td>
     <td class="${ret?'rouge':''}">${p.echeance?frDate(p.echeance):'—'}</td><td>n°${vnum(p.visiteId)||'?'}</td></tr>`;
   };
   const tete='<thead><tr><th>N°</th><th>Localisation</th><th>Constat / à faire</th><th>Type</th><th>Échéance</th><th>Relevé</th></tr></thead>';
   const blocOuverts = lots.length ? lots.map(l=>`<h3>${esc(l)} — ${parLot[l].length} point${parLot[l].length>1?'s':''}</h3><table class="lst">${tete}<tbody>${parLot[l].sort((a,b)=>a.num-b.num).map(ligne).join('')}</tbody></table>`).join('') : '<p>Aucun point ouvert.</p>';
-  const blocSoldes = soldes.length ? `<table class="lst"><thead><tr><th>N°</th><th>Localisation</th><th>Lot / Entreprise</th><th>Point</th><th>Soldé le</th></tr></thead><tbody>${soldes.sort((a,b)=>a.num-b.num).map(p=>`<tr><td class="rnum">${label('suivi',p)}</td><td>${locOf(p)}</td><td>${esc(p.lot||'—')}</td><td>${multiline(p.desc||'')}</td><td>${frDate(p.dateFait)}</td></tr>`).join('')}</tbody></table>` : '<p>Aucun point soldé lors de cette visite.</p>';
+  const tableSoldes = l => `<table class="lst"><thead><tr><th>N°</th><th>Localisation</th><th>Lot / Entreprise</th><th>Point</th><th>Soldé le</th></tr></thead><tbody>${[...l].sort((a,b)=>a.num-b.num).map(p=>`<tr><td class="rnum">${label('suivi',p)}</td><td>${locOf(p)}</td><td>${esc(p.lot||'—')}</td><td>${multiline(p.desc||'')}<div>${photosOf(p,v.id)}</div></td><td>${frDate(p.dateFait)}</td></tr>`).join('')}</tbody></table>`;
+  const blocSoldes = soldes.length ? tableSoldes(soldes) : '<p>Aucun point soldé lors de cette visite.</p>';
   const diffusion=(ch.entreprises||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
   $('#pv').innerHTML = enTete('Compte rendu de visite de chantier', `Visite n°${v.num}${v.date?' — '+esc(longDate(v.date)):''}`)
     + metaRows([['Chantier',`<b>${esc(ch.nom)}</b>`],['Adresse',esc(ch.adresse)],['Référence',esc(ch.ref)],['Maître d\'ouvrage',esc(ch.moa)],['Maîtrise d\'œuvre',esc(ch.moe)],
        ['Météo',esc(v.meteo)],['Effectifs',esc(v.effectifs)],['Présents',multiline(v.presents)],['Prochaine visite',v.prochaine?esc(longDate(v.prochaine)):'']])
     + (v.avancement?`<h2>Avancement général</h2><div class="txt">${multiline(v.avancement)}</div>`:'')
+    + (v.photos.some(IMG)?`<h2>Photos de la visite</h2><div>${v.photos.filter(IMG).map(p=>`<img class="pvphoto grand" src="${p}" alt="">`).join('')}</div>`:'')
     + `<h2>Points ouverts (${ouverts.length})</h2>${blocOuverts}`
     + `<h2>Points soldés lors de cette visite (${soldes.length})</h2>${blocSoldes}`
-    + await plansHtml('suivi',[...ouverts,...soldes])
+    + (autres.length?`<h2>Autres points suivis lors de cette visite (${autres.length})</h2>${tableSoldes(autres)}`:'')
+    + await plansHtml('suivi',[...ouverts,...soldes,...autres])
     + (diffusion.length?`<h2>Diffusion</h2><p>${diffusion.map(esc).join(' · ')}</p>`:'')
     + `<p class="pied">Sauf observation écrite sous 8 jours, le présent compte rendu est réputé accepté. — Document établi avec OPR Chantier.</p>`;
   await imprimer(`CR visite ${v.num} - ${ch.nom||'chantier'}${v.date?' - '+v.date:''}`);
@@ -1586,6 +1772,7 @@ let sync = null;       // {code, rev, docs:{id:{rev,upd}}, suppr:[id], absentes:
 let syncCles = null;   // {acces, aes, hmac}
 const syncEtat = { encours:false, erreur:'', msg:'' };
 const differes = new Set();   // chantiers reçus mais pas encore appliqués (saisie en cours dessus)
+const tropRecents = new Set();   // dont ceux venus d'une version plus récente de l'appli (mise à jour nécessaire)
 let syncP=null, syncRelance=false, syncT=null;
 const nouvelleSync = code => ({code, rev:0, docs:{}, suppr:[], absentes:{}, dernier:0});
 
@@ -1635,7 +1822,9 @@ async function dechiffrerImage(s){
   const u=await dechiffrer(s), mime=MIMES[u[0]]; if(!mime) return null;
   const d='data:'+mime+';base64,'+b64(u.subarray(1)); return IMG(d)?d:null;
 }
-const imagesDe = c => [...c.plans.map(p=>p.img), ...c.opr.reserves.flatMap(r=>r.photos), ...c.suivi.points.flatMap(p=>p.photos)].filter(IMG);
+const imagesDe = c => [...c.plans.map(p=>p.img), ...c.opr.reserves.flatMap(r=>r.photos), ...c.suivi.points.flatMap(p=>p.photos),
+  ...c.suivi.visites.flatMap(v=>v.photos)].filter(IMG);
+const SYNC_V = 2;   // format des chantiers échangés (2 : photos des visites) ; un format plus récent attend la mise à jour de l'appli
 
 /* ---------- Chantier ⇄ document échangé (images remplacées par « #empreinte ») ---------- */
 /* Une image absente de cet appareil (photo de plus de 60 jours, effacée du serveur) reste « #empreinte » :
@@ -1644,16 +1833,17 @@ async function versDoc(c){
   const imgs=new Map(), plans=new Set();
   const ref=async d=>{ if(REF(d)) return d; const h=await empreinteImg(d); imgs.set(h,d); return '#'+h; };
   const photos=async a=>{ const r=[]; for(const p of a) r.push(await ref(p)); return r; };
-  const o=Object.assign({},c,{plans:[], opr:Object.assign({},c.opr,{reserves:[]}), suivi:Object.assign({},c.suivi,{points:[]})});
+  const o=Object.assign({},c,{plans:[], opr:Object.assign({},c.opr,{reserves:[]}), suivi:Object.assign({},c.suivi,{points:[],visites:[]})});
   for(const p of c.plans){ const x=await ref(p.img); if(IMG(p.img)) plans.add(x.slice(1)); o.plans.push(Object.assign({},p,{img:x})); }
   for(const r of c.opr.reserves) o.opr.reserves.push(Object.assign({},r,{photos:await photos(r.photos)}));
   for(const p of c.suivi.points) o.suivi.points.push(Object.assign({},p,{photos:await photos(p.photos)}));
+  for(const v of c.suivi.visites) o.suivi.visites.push(Object.assign({},v,{photos:await photos(v.photos)}));
   return {doc:o, imgs, plans};
 }
 function refsDoc(o){
   const s=new Set(), add=x=>{ if(typeof x==='string' && /^#[0-9a-f]{32}$/.test(x)) s.add(x.slice(1)); };
   (o.plans||[]).forEach(p=>add(p&&p.img));
-  [...((o.opr||{}).reserves||[]), ...((o.suivi||{}).points||[])].forEach(it=>((it&&it.photos)||[]).forEach(add));
+  [...((o.opr||{}).reserves||[]), ...((o.suivi||{}).points||[]), ...((o.suivi||{}).visites||[])].forEach(it=>((it&&it.photos)||[]).forEach(add));
   return s;
 }
 function depuisDoc(o,imgs){
@@ -1662,7 +1852,7 @@ function depuisDoc(o,imgs){
   return cleanChantier(Object.assign({},o,{
     plans:(o.plans||[]).map(p=>Object.assign({},p,{img:r(p&&p.img)})),
     opr:Object.assign({},o.opr,{reserves:((o.opr||{}).reserves||[]).map(fix)}),
-    suivi:Object.assign({},o.suivi,{points:((o.suivi||{}).points||[]).map(fix)}) }));
+    suivi:Object.assign({},o.suivi,{points:((o.suivi||{}).points||[]).map(fix), visites:((o.suivi||{}).visites||[]).map(fix)}) }));
 }
 
 /* ---------- Fusion de deux versions d'un même chantier ---------- */
@@ -1670,6 +1860,58 @@ function fusionListe(a,b,del,aGagne){
   const m=new Map(a.map(x=>[x.id,x]));
   for(const it of b){ const x=m.get(it.id); if(!x || (it.u||0)>(x.u||0) || ((it.u||0)===(x.u||0) && !aGagne)) m.set(it.id,it); }
   return [...m.values()].filter(it=>!(del[it.id]>=(it.u||0)));
+}
+/* Un même élément modifié des deux côtés : la version gagnante garde ses champs, mais les photos des deux versions
+   s'additionnent, chacune repérée par son identifiant (pm[k].i) : une photo ajoutée d'un côté ne se perd pas, la même
+   image ajoutée à deux visites reste deux photos. Une photo retirée exprès laisse une trace (del[identifiant]) : elle
+   ne revient pas, même si l'autre appareil a modifié le texte de la fiche entre-temps. */
+function fusionPhotos(g,o,del){
+  const pos=new Map(), photos=[], pm=[];
+  for(const it of [g,o]) it.photos.forEach((p,k)=>{
+    const m=it.pm[k]; if(del[m.i]) return;
+    const j=pos.get(m.i);
+    if(j==null){ pos.set(m.i,photos.length); photos.push(p); pm.push(m); }
+    else if(!DISPO(photos[j]) && DISPO(p)) photos[j]=p;   // même photo : l'image plutôt que le repère « sur l'autre appareil »
+  });
+  if(photos.length===g.photos.length && photos.every((p,k)=>p===g.photos[k] && pm[k]===g.pm[k])) return g;
+  return Object.assign({},g,{photos,pm});
+}
+function unirPhotos(liste,La,Ra,del){
+  const A=new Map(La.map(x=>[x.id,x])), B=new Map(Ra.map(x=>[x.id,x]));
+  return liste.map(it=>{ const a=A.get(it.id), b=B.get(it.id); return a&&b ? fusionPhotos(it, it===a?b:a, del) : it; });
+}
+/* Empreinte rapide d'une image : identifiant stable d'une photo d'avant la V3.2, sans fiche pm */
+function fpPhoto(p){
+  const s=String(p), pas=Math.max(1,Math.floor(s.length/2000)); let h=2166136261;
+  for(let i=0;i<s.length;i+=pas){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); }
+  return (h>>>0).toString(36)+s.length.toString(36);
+}
+/* Chantier reçu d'une V3.1 (format 1) : elle ignore les photos des visites et la fiche pm de chaque photo, et ne garde
+   que 30 photos par fiche. On reprend notre fiche de chaque photo (retrouvée par l'image), on écarte celles retirées
+   ici, on rajoute nos photos qu'elle n'a pas, et on garde nos traces de retrait. Renvoie le nombre de changements
+   (s'il y en a, le résultat doit repartir vers l'autre appareil). À appliquer avant la fusion. */
+function garderChampsV2(res,cur){
+  if(!cur) return 0;
+  const del=Object.assign({},res.del); for(const k in cur.del) del[k]=Math.max(del[k]||0,cur.del[k]);
+  res.del=del;
+  let n=0;
+  const reprendre=(liste,locale)=>{
+    const L=new Map(locale.map(x=>[x.id,x]));
+    liste.forEach(it=>{
+      const l=L.get(it.id); if(!l) return;
+      const pris=new Set(), photos=[], pm=[];
+      it.photos.forEach((x,k)=>{
+        const j=l.photos.findIndex((p,jj)=>!pris.has(jj) && p===x), m=it.pm[k];
+        if(j>=0){ pris.add(j); photos.push(x); pm.push(l.pm[j]); if(l.pm[j].i!==m.i || l.pm[j].v!==m.v) n++; }
+        else if(!del[m.i]){ photos.push(x); pm.push(m); }   // ajoutée sur l'appareil resté en V3.1
+        else n++;                                            // retirée ici : elle ne revient pas
+      });
+      l.photos.forEach((p,j)=>{ if(!pris.has(j) && !del[l.pm[j].i]){ photos.push(p); pm.push(l.pm[j]); n++; } });
+      it.photos=photos; it.pm=pm;
+    });
+  };
+  reprendre(res.suivi.visites,cur.suivi.visites); reprendre(res.suivi.points,cur.suivi.points); reprendre(res.opr.reserves,cur.opr.reserves);
+  return n;
 }
 function renumeroter(arr,obj,cle){   // deux appareils ont créé le même numéro hors ligne : le plus récent prend le suivant
   const vus=new Set(), t=Date.now();
@@ -1684,9 +1926,9 @@ function fusion(L,R){
   const del=Object.assign({},L.del); for(const k in R.del) del[k]=Math.max(del[k]||0,R.del[k]);
   c.del=del;
   c.plans=fusionListe(L.plans,R.plans,del,lGagne);
-  c.opr.reserves=fusionListe(L.opr.reserves,R.opr.reserves,del,lGagne);
-  c.suivi.visites=fusionListe(L.suivi.visites,R.suivi.visites,del,lGagne);
-  c.suivi.points=fusionListe(L.suivi.points,R.suivi.points,del,lGagne);
+  c.opr.reserves=unirPhotos(fusionListe(L.opr.reserves,R.opr.reserves,del,lGagne),L.opr.reserves,R.opr.reserves,del);
+  c.suivi.visites=unirPhotos(fusionListe(L.suivi.visites,R.suivi.visites,del,lGagne),L.suivi.visites,R.suivi.visites,del);
+  c.suivi.points=unirPhotos(fusionListe(L.suivi.points,R.suivi.points,del,lGagne),L.suivi.points,R.suivi.points,del);
   c.opr.seq=Math.max(L.opr.seq,R.opr.seq); c.suivi.seq=Math.max(L.suivi.seq,R.suivi.seq); c.suivi.vseq=Math.max(L.suivi.vseq,R.suivi.vseq);
   const f=cleanChantier(c);
   renumeroter(f.opr.reserves,f.opr,'seq'); renumeroter(f.suivi.points,f.suivi,'seq'); renumeroter(f.suivi.visites,f.suivi,'vseq');
@@ -1740,6 +1982,7 @@ async function appliquerDistant(rd){
   }
   const o=await dechiffrerJson(rd.data);
   if(!o || o.f!=='opr-sync' || !o.c) return false;
+  if((+o.v||1)>SYNC_V){ tropRecents.add(id); return 'attente'; }   // envoyé par une version plus récente de l'appli : rien n'est écrasé, repris après la mise à jour
   // images : celles déjà sur l'appareil, puis les manquantes depuis le serveur (sauf celles qu'il n'a plus)
   const besoin=refsDoc(o.c), imgs=new Map();
   let stocke=null; try{ stocke=await IDB.get('ch:'+id); }catch(e){}
@@ -1752,16 +1995,21 @@ async function appliquerDistant(rd){
     for(const h in r.images){ const x=await dechiffrerImage(r.images[h]); if(x){ imgs.set(h,x); empreintes.set(x,h); } }
     lot.forEach(h=>{ if(!imgs.has(h)) sync.absentes[h]=1; });   // effacée du serveur : elle reste sur l'autre appareil
   }
-  const distant=depuisDoc(Object.assign({},o.c,{id}),imgs);
+  let distant=depuisDoc(Object.assign({},o.c,{id}),imgs);
   let x=null; if(!(ch&&ch.id===id)){ try{ x=await IDB.get('ch:'+id); }catch(e){} }
   // --- à partir d'ici, aucune attente avant de modifier ch : l'état lu est le plus récent ---
   const ouvert = ch && ch.id===id;
   if(ouvert && saisieEnCours()) return 'attente';   // un formulaire ouvert garde sa propre copie : on attend sa fermeture
   const cur = ouvert ? ch : (x?cleanChantier(x):null);
-  let res=distant, upd=distant.updated;
+  const repris = (+o.v||1)<2 ? garderChampsV2(distant,cur) : 0;
+  let res=distant, upd=repris ? null : distant.updated;   // photos reprises : le chantier repartira vers l'autre appareil
   if(cur && modifieIci(id)){ res=fusion(cur,distant); upd=null; }
   sync.suppr=sync.suppr.filter(x=>x!==id);   // modifié ailleurs après une suppression ici : on le garde
-  if(ouvert){ clearTimeout(saveT); saveT=null; ch=res; noterEmpreintes(ch); }
+  if(ouvert){   // la visite sur laquelle on travaille reste celle de l'écran, pas celle de l'autre appareil
+    const curIci=ch.suivi.cur; clearTimeout(saveT); saveT=null; ch=res;
+    if(visiteById(curIci)) ch.suivi.cur=curIci;
+    noterEmpreintes(ch);
+  }
   await IDB.set('ch:'+id,res);
   sync.docs[id]={rev:rd.rev, upd};           // seulement une fois le chantier enregistré sur l'appareil
   const sm=summary(res), i=idx.chantiers.findIndex(x=>x.id===id); if(i>=0) idx.chantiers[i]=sm; else idx.chantiers.push(sm);
@@ -1775,7 +2023,7 @@ async function tirer(){
   const r=await rpc('opr_tirer',{p_cle:syncCles.acces, p_depuis:sync.rev});
   if(!r.ok) throw erreurServeur(r);
   let max=sync.rev, borne=Infinity, change=false;
-  differes.clear();
+  differes.clear(); tropRecents.clear();
   for(const rd of r.docs){
     const a=await appliquerDistant(rd);
     if(a==='attente'){ differes.add(rd.id); borne=Math.min(borne,rd.rev); } else if(a) change=true;
@@ -1816,7 +2064,7 @@ async function pousser(){
       const r=await rpc('opr_image_poser',{p_cle:cle, p_h:manq[i], p_data:await chiffrerImage(imgs.get(manq[i])), p_plan:plans.has(manq[i])});
       if(!r.ok) throw erreurServeur(r);
     }
-    const r=await rpc('opr_pousser',{p_cle:cle, p_id:c.id, p_base:d?d.rev:0, p_data:await chiffrerJson({f:'opr-sync',v:1,c:doc}), p_supprime:false});
+    const r=await rpc('opr_pousser',{p_cle:cle, p_id:c.id, p_base:d?d.rev:0, p_data:await chiffrerJson({f:'opr-sync',v:SYNC_V,c:doc}), p_supprime:false});
     if(r.ok){ sync.docs[c.id]={rev:r.rev, upd:c.updated}; await sauverSync(); }
     else if(r.conflit) conflit(r); else throw erreurServeur(r);
   }
@@ -1858,6 +2106,7 @@ function resumeSync(){
   const n=enAttente(), ch_=n>1?'chantiers':'chantier';
   if(syncEtat.erreur==='Pas de réseau') return {cls:'attente', t:n?`Pas de réseau : ${n} ${ch_} à envoyer dès son retour`:'Pas de réseau : synchro dès son retour'};
   if(syncEtat.erreur) return {cls:'erreur', t:`Synchro impossible (${syncEtat.erreur}) — touche pour réessayer`};
+  if(tropRecents.size) return {cls:'attente', t:'Mise à jour nécessaire : ferme et rouvre l\'appli pour recevoir un chantier modifié ailleurs'};
   if(n) return {cls:'attente', t:`${n} ${ch_} en attente d'envoi`};
   return {cls:'', t:'Synchronisé '+quand(sync.dernier)};
 }
@@ -1900,7 +2149,6 @@ async function espaceSync(){
   if(!sync || !syncCles || !$('#syEspace')) return;
   try{
     const r=await rpc('opr_etat',{p_cle:syncCles.acces}), el=$('#syEspace'); if(!r.ok || !el) return;
-    const pl=(n,m)=>`${n} ${m}${n>1?'s':''}`;
     el.textContent=`En ligne : ${pl(r.chantiers,'chantier')}, ${pl(r.photos,'photo')} et ${pl(r.plans,'plan')} — ${(r.octets/1048576).toFixed(1)} Mo sur ${Math.round(r.quota/1048576)} Mo. `
       + `Les photos s'effacent du serveur 60 jours après leur envoi ; elles restent sur tes appareils. Les plans sont gardés.`;
   }catch(e){}
