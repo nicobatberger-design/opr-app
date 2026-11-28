@@ -614,7 +614,7 @@ function todayISO(){ const d=new Date(); return d.getFullYear()+'-'+pad(d.getMon
 function frDate(iso){ if(!iso) return ''; const p=String(iso).split('-'); return p.length===3? `${p[2]}/${p[1]}/${p[0]}`:iso; }
 function longDate(iso){ if(!iso) return ''; const d=new Date(iso+'T12:00:00'); if(isNaN(d)) return frDate(iso);
   return d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); }
-function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('on'),2200); }
+function toast(m,ms=2200){ const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('on'),ms); }
 const uniq = a => [...new Set(a.filter(Boolean))];
 function slug(s){ return (String(s||'chantier').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'').slice(0,40))||'chantier'; }
 
@@ -1332,7 +1332,7 @@ function menuHome(){
     {ic:'🔄', t:'Synchronisation téléphone ↔ PC', s:sync?resumeSync().t:'Retrouver tes chantiers sur tous tes appareils', fn:ouvrirSync},
     {ic:'👤', t:'Rédacteur des documents', s:idx.settings.nom?`${idx.settings.nom}${idx.settings.societe?' — '+idx.settings.societe:''}`:'Ton nom et ta société sur les CR et PV', fn:openMoi},
     {ic:'📥', t:'Importer un chantier ou une sauvegarde', s:'Fichier .json venant d\'un autre appareil', fn:()=>$('#importFile').click()},
-    {ic:'💾', t:'Sauvegarde complète', s:'Tous les chantiers, photos et plans dans un fichier', fn:backupAll},
+    {ic:'💾', t:'Sauvegarde complète', s:'Tous les chantiers, photos et plans dans un fichier. Ne pas l\'ouvrir dans Fichiers (écran noir) : il se remet par « Importer »', fn:backupAll},
     {ic:'📲', t:'Installer l\'application', s:'Icône sur le bureau ou l\'écran d\'accueil', fn:()=>{ localSet('hideInstall','0'); renderInstall(); if(installEvt) installEvt.prompt(); else window.scrollTo(0,0); }},
     {html:`<p class="hint" id="storeInfo">Données stockées sur cet appareil uniquement.</p>`},
   ]);
@@ -1721,7 +1721,7 @@ async function exportChantier(){
   await flush();
   const txt=JSON.stringify({type:'opr-chantier', v:3, exporte:new Date().toISOString(), chantier:ch});
   await partager(`chantier-${slug(ch.nom)}-${todayISO()}.json`,txt,'application/json');
-  toast('Fichier du chantier prêt — ouvre-le dans l\'appli sur l\'autre appareil (Menu → Importer)');
+  toast('Fichier du chantier prêt — sur l\'autre appareil, passe par Menu → Importer (pas par Fichiers)',7000);
 }
 async function backupAll(){
   if(ch) await flush();
@@ -1730,7 +1730,7 @@ async function backupAll(){
   if(!chantiers.length){ toast('Aucun chantier à sauvegarder'); return; }
   const txt=JSON.stringify({type:'opr-sauvegarde', v:3, exporte:new Date().toISOString(), settings:idx.settings, chantiers});
   await partager(`sauvegarde-opr-chantier-${todayISO()}.json`,txt,'application/json');
-  toast(`Sauvegarde de ${chantiers.length} chantier${chantiers.length>1?'s':''} générée`);
+  toast(`Sauvegarde de ${chantiers.length} chantier${chantiers.length>1?'s':''} prête : ne pas l'ouvrir, la remettre par Menu → Importer`,7000);
 }
 $('#importFile').onchange=e=>{
   const f=e.target.files[0]; e.target.value=''; if(!f) return;
